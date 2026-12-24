@@ -104,6 +104,14 @@ input{padding:6px 7px}
 #question{font-size:14px;margin:2px 0 3px}
 #selected>.answer{font-size:15px;line-height:1.3}
 #selected .note{font-size:12px}
+
+/* Search matches have their own typeface at exactly the list's text size. */
+.result{font-family:Georgia,"Times New Roman",serif;font-size:12px;font-weight:600}
+#selected #question{font-size:12px;line-height:1.25}
+#selected>.answer{font-family:Georgia,"Times New Roman",serif;font-size:12px;line-height:1.3;font-weight:700}
+#selected .check{font-size:18px;flex-basis:15px}
+#selected .note{font-size:12px}
+#selected code,.result code{font-family:Consolas,monospace;font-size:1em}
 </style>
 </head>
 <body>
@@ -115,7 +123,7 @@ input{padding:6px 7px}
 <div id="status" role="status" aria-live="polite"></div>
 </div>
 <section id="selected" aria-live="polite" hidden>
-<p id="tag"></p><h2 id="question"></h2>
+<h2 id="question"></h2>
 <div class="answer"><div class="answer-label"><span class="check" aria-hidden="true">✓</span><span class="sr-only">Правильный ответ:</span></div><div id="answer"></div></div>
 <div id="notes"></div></section>
 <section id="browse" aria-labelledby="browseTitle"><h2 id="browseTitle">Все 187 вопросов по темам</h2><div id="browseList"></div></section>
@@ -126,7 +134,6 @@ input{padding:6px 7px}
 'use strict';
 const $=id=>document.getElementById(id),q=$('q'),list=$('results'),status=$('status'),panel=$('selected'),notes=$('notes');
 const params=new URLSearchParams(location.search),items=Array.isArray(window.QUESTIONS)?window.QUESTIONS:[],limit=20;
-const sources={official:'Официальный пример',screenshots:'Архив теста',txt:'Старая шпора'};
 const groups=[["Основы R и графика",[["Свободное ПО","О01 Z01 A01 B02"],["Возможности и ограничения R","О03 Z02 C12 Z03 B03"],["Интерфейс и командная строка","Z04 C11"],["Ввод данных и опросы","Z06 B04 A04 C36"],["Факторы, разнотипные данные, data.frame","О02 Z08 Z07 C37"],["Графические возможности и облако слов","О04 A02 C35 C38"],["Гистограммы, графики и оценка плотности","Z05 B01 B34 A35 B35 A03"]]],["Программирование на R",[["Чистые функции и побочные эффекты","О05 C40 A07"],["Анонимные функции и область видимости","B07 C34"],["Аргументы функций","Z09 B05 C41"],["Циклы for и векторизация","О06 Z10 C10 C33"],["replicate: повторение, случайные числа, simplify","О08 Z11 A05 Z15"],["Векторизация: apply, внешнее произведение, Vectorize, агрегаты","Z14 A06 B06 C42 A33 B33"],["Диагностические сообщения","Z13"],["Замер времени и elapsed","О07 C39 B08"],["Серии замеров и их визуализация","Z12 A08 Z16"]]],["Tidyverse и обработка таблиц",[["Tidyverse и тибблы","A12 Z17 C07"],["Назначение пакетов","О10 C28 B10 Z21 Z22"],["Pipe: возможности, обозначение, подстановка","О12 Z18 B11 C30 A11"],["Столбцы: select, relocate, everything, where","Z19 C08 A10 C31 Z23 B12 О11"],["Строки: filter","A09 C09"],["group_by и атрибут groups","C43 Z24"],["Агрегация, частоты и редкие группы","О09 C32 Z20 B09"],["across: несколько столбцов","C44"]]],["Память, профилирование, ggplot2",[["object.size, mem_used и mem_change","О13 Z25 B15 B14 Z30"],["Размер объекта, выделение памяти R и ОС","C25 A14 C03"],["Копии, общие компоненты, общий размер","Z27 C06 Z29"],["Счётчик ссылок (refs)","B16 C46 О14"],["Изменение на месте и копирование в цикле","A15 Z31 C26"],["Удаление имён, GC, удержание окружений","A13 Z26 О16 C27"],["Профилирование: profvis и Rprof","О15 C05"],["Особенности ggplot2","Z28 A16 B13"],["Фасетизация и пересечения множеств","C29 Z32 C47"]]],["Статистика и регрессия",[["Корреляция: lowerCor и cor","О17 A17"],["Описательная статистика: describe и describeBy","C48 C04 О20 A19"],["Отбор факторов","B18"],["Гистограмма и многомерные выбросы","B19 C02 C49"],["Линейная регрессия и интервальный прогноз","A34 B20 О18"],["Взвешенная регрессия","C24 C50"],["Бинарный выбор: оценивание и значимость","О19 C51 B17"],["Устойчивые модели: LTS и glmRob","A18 A20"],["Выбор модели: step","C23"]]],["Многомерный анализ и классификация",[["Главные компоненты: построение, оценки и визуализация","B23 C21 C52 A24 О23 C01"],["Факторный анализ: ортогональное, косоугольное вращение, иерархический","A21 B24 C20"],["Нечёткая кластеризация: fanny и два вида графиков","О21 A22 B22 C19"],["Ассоциативные правила","О22"],["Множественный выбор: оценивание, обучение и прогноз","A23 О24 C22"],["Деревья классификации и случайный лес","B21 C53"]]],["Временные ряды и прогнозирование",[["Создание ряда и выбор периода: sapply, window","О25 A27 B26"],["Сезонность и сглаживание: cycle, filter","B25 C16"],["Хольт-Уинтерс: подбор параметров","О26"],["Прогноз разных моделей: forecast()","A25 A26 О27 B28"],["Параметры ARIMA: p, d, q","О28 A28"],["ACF и PACF","B27 C18"],["Точность подгонки: accuracy()","C17"]]],["Строки, сортировка, веб-данные",[["Regex: повторения, ленивость, все вхождения","A30 B29 О29"],["Работа со строками: пакеты и расстояния","B30 О30"],["Сортировка: radix, quick, auto","A31 C13"],["HTTP, скрапинг и разбор HTML","A32 C45 О32"],["Отбор HTML-узлов: html_nodes()","B32 C14"],["HTML-формы: заполнить и отправить","О31 C15 A29 B31"]]]];
 if(params.get('compact')==='1')document.body.classList.add('compact');
 let results=[],active=-1,selection=null;
@@ -148,7 +155,7 @@ function makeNote(n){
 function makeCard(item){
   const card=document.createElement('article');card.className='browse-card';card.dataset.id=item.id;
   const question=document.createElement('h5');question.className='card-question';
-  const toggle=document.createElement('button');toggle.type='button';toggle.className='card-toggle';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','detail-'+item.id);putText(toggle,item.question);toggle.title=sources[item.source]||item.source;question.append(toggle);
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='card-toggle';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','detail-'+item.id);putText(toggle,item.question);question.append(toggle);
   const detail=document.createElement('div');detail.className='browse-detail';detail.id='detail-'+item.id;detail.hidden=true;
   const a=document.createElement('div');a.className='answer';
   const label=document.createElement('div');label.className='answer-label';
@@ -180,7 +187,7 @@ function closeList(){list.hidden=true;q.setAttribute('aria-expanded','false');q.
 function highlight(index){active=index;[...list.children].forEach((el,i)=>{const on=i===index;el.classList.toggle('active',on);el.setAttribute('aria-selected',String(on))});if(index>=0&&list.children[index]){let el=list.children[index];q.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest'})}else q.removeAttribute('aria-activedescendant')}
 function show(item){
   if(!item)return;selection=item.id;
-  putText($('tag'),sources[item.source]||item.source);putText($('question'),item.question);putText($('answer'),item.answer);notes.textContent='';
+  putText($('question'),item.question);putText($('answer'),item.answer);notes.textContent='';
   for(const n of item.notes||[])notes.append(makeNote(n));
   panel.hidden=false;closeList();window.scrollTo(0,0);
 }
@@ -192,7 +199,7 @@ function search(){
   try{results=searchQuestions(items,query,limit)}catch(e){status.textContent='Не удалось выполнить поиск.';closeList();return}
   status.textContent=results.length?'Совпадений: '+results.length+(results.length===limit?' (первые результаты)':''):'Ничего не найдено.';
   if(!results.length){closeList();return}
-  results.forEach((item,i)=>{const el=document.createElement('button');el.className='result';el.type='button';el.id='result-'+i;el.tabIndex=-1;el.setAttribute('role','option');el.setAttribute('aria-selected','false');el.title=sources[item.source]||item.source;const wording=document.createElement('span');putText(wording,item.question);el.append(wording);el.addEventListener('mousedown',e=>e.preventDefault());el.addEventListener('click',()=>show(item));list.append(el)});
+  results.forEach((item,i)=>{const el=document.createElement('button');el.className='result';el.type='button';el.id='result-'+i;el.tabIndex=-1;el.setAttribute('role','option');el.setAttribute('aria-selected','false');const wording=document.createElement('span');putText(wording,item.question);el.append(wording);el.addEventListener('mousedown',e=>e.preventDefault());el.addEventListener('click',()=>show(item));list.append(el)});
   list.hidden=false;q.setAttribute('aria-expanded','true')
 }
 q.addEventListener('input',search);
