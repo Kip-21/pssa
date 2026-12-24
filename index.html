@@ -74,6 +74,15 @@ main{--popup-width:98px;--bar-gap:6px}
 .browse-detail[hidden]{display:none}
 .browse-card .answer{font-size:14px}
 .browse-card .note{font-size:12px}
+
+/* Each topic is its own compact rectangular table. */
+#browse{border:0;border-radius:0}
+.lecture{margin:0 0 15px}
+.lecture>h3{font-size:14px;text-align:center;background:none;border:0;padding:4px 0 7px}
+.family{border:1px solid #999;border-radius:0;margin:0 0 7px;overflow:hidden}
+.family>h4{text-align:center;background:#f4f4f4;color:#222;border-bottom:1px solid #999;font-size:13px;font-weight:bold;padding:5px 7px}
+.browse-card+.browse-card{border-top:1px solid #ddd}
+.card-toggle{padding:5px 7px}
 </style>
 </head>
 <body>
@@ -117,9 +126,8 @@ function makeNote(n){
 }
 function makeCard(item){
   const card=document.createElement('article');card.className='browse-card';card.dataset.id=item.id;
-  const tag=document.createElement('span');tag.className='card-tag';tag.title=sources[item.source]||item.source;tag.setAttribute('aria-label',item.id+' '+tag.title);putText(tag,item.id);
   const question=document.createElement('h5');question.className='card-question';
-  const toggle=document.createElement('button');toggle.type='button';toggle.className='card-toggle';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','detail-'+item.id);putText(toggle,item.question);toggle.prepend(tag);question.append(toggle);
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='card-toggle';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','detail-'+item.id);putText(toggle,item.question);toggle.title=sources[item.source]||item.source;question.append(toggle);
   const detail=document.createElement('div');detail.className='browse-detail';detail.id='detail-'+item.id;detail.hidden=true;
   const a=document.createElement('div');a.className='answer';
   const label=document.createElement('div');label.className='answer-label';
@@ -151,7 +159,7 @@ function closeList(){list.hidden=true;q.setAttribute('aria-expanded','false');q.
 function highlight(index){active=index;[...list.children].forEach((el,i)=>{const on=i===index;el.classList.toggle('active',on);el.setAttribute('aria-selected',String(on))});if(index>=0&&list.children[index]){let el=list.children[index];q.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest'})}else q.removeAttribute('aria-activedescendant')}
 function show(item){
   if(!item)return;selection=item.id;
-  putText($('tag'),[item.id,sources[item.source]||item.source].filter(Boolean).join(' · '));putText($('question'),item.question);putText($('answer'),item.answer);notes.textContent='';
+  putText($('tag'),sources[item.source]||item.source);putText($('question'),item.question);putText($('answer'),item.answer);notes.textContent='';
   for(const n of item.notes||[])notes.append(makeNote(n));
   panel.hidden=false;closeList();window.scrollTo(0,0);
 }
@@ -163,7 +171,7 @@ function search(){
   try{results=searchQuestions(items,query,limit)}catch(e){status.textContent='Не удалось выполнить поиск.';closeList();return}
   status.textContent=results.length?'Совпадений: '+results.length+(results.length===limit?' (первые результаты)':''):'Ничего не найдено.';
   if(!results.length){closeList();return}
-  results.forEach((item,i)=>{const el=document.createElement('button');el.className='result';el.type='button';el.id='result-'+i;el.tabIndex=-1;el.setAttribute('role','option');el.setAttribute('aria-selected','false');const id=document.createElement('span');id.className='rid';id.textContent=item.id;const wording=document.createElement('span');putText(wording,item.question);el.append(id,wording);el.addEventListener('mousedown',e=>e.preventDefault());el.addEventListener('click',()=>show(item));list.append(el)});
+  results.forEach((item,i)=>{const el=document.createElement('button');el.className='result';el.type='button';el.id='result-'+i;el.tabIndex=-1;el.setAttribute('role','option');el.setAttribute('aria-selected','false');el.title=sources[item.source]||item.source;const wording=document.createElement('span');putText(wording,item.question);el.append(wording);el.addEventListener('mousedown',e=>e.preventDefault());el.addEventListener('click',()=>show(item));list.append(el)});
   list.hidden=false;q.setAttribute('aria-expanded','true')
 }
 q.addEventListener('input',search);
