@@ -9,6 +9,12 @@
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:#161616;font:16px/1.45 Arial,sans-serif}
 main{max-width:760px;padding:12px}
+#searchHeader{position:sticky;top:0;z-index:20;background:#fff;padding:6px 0 2px;border-bottom:1px solid #ddd}
+#browse{margin-top:14px;overflow-wrap:anywhere}
+#browse>h2{font-size:19px;margin:12px 0 8px}
+.lecture{margin:0 0 24px}.lecture>h3{font-size:17px;border-bottom:2px solid #555;padding:8px 0 5px;margin:0 0 8px}
+.family{border:1px solid #aaa;margin:0 0 10px}.family>h4{background:#f1f1f1;margin:0;padding:7px 9px;border-bottom:1px solid #aaa;font-size:15px}
+.browse-card{padding:10px;border-bottom:1px solid #ddd}.browse-card:last-child{border-bottom:0}.browse-card .card-tag{font-size:12px;color:#555;margin:0 0 3px}.browse-card .card-question{font-size:16px;margin:0 0 6px;font-weight:600}.browse-card .answer{font-size:16px;padding:7px}.browse-card .answer-label{font-size:12px;margin-bottom:3px}.browse-card .check{font-size:16px;width:20px;height:20px}.browse-card .note{font-size:13px;margin-top:5px;padding:6px}
 .bar{display:flex;gap:6px;align-items:stretch}
 .wrap{position:relative;min-width:0;flex:1}
 input,button{font:inherit}input{width:100%;padding:10px;border:1px solid #888;border-radius:4px}
@@ -36,15 +42,17 @@ button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible{out
 </head>
 <body>
 <main>
+<div id="searchHeader">
 <div class="bar"><div class="wrap" id="searchWrap">
 <input id="q" type="search" role="combobox" aria-autocomplete="list" aria-controls="results" aria-expanded="false" aria-label="Поиск вопросов" placeholder="Начните вводить вопрос…" autocomplete="off" spellcheck="false">
 <div id="results" role="listbox" hidden></div></div><button id="popup" type="button" title="Открыть маленькое окно">Малое окно</button></div>
 <div id="status" role="status" aria-live="polite"></div>
+</div>
 <section id="selected" aria-live="polite" hidden>
 <p id="tag"></p><h2 id="question"></h2>
 <div class="answer"><div class="answer-label"><span class="check" aria-hidden="true">✓</span> Правильный ответ</div><div id="answer"></div></div>
 <div id="notes"></div></section>
-<p id="empty">Выберите вопрос из списка.</p>
+<section id="browse" aria-labelledby="browseTitle"><h2 id="browseTitle">Все 187 вопросов по темам</h2><div id="browseList"></div></section>
 <noscript>Для поиска включите JavaScript.</noscript>
 </main>
 <script src="data.js"></script><script src="search.js"></script>
@@ -53,6 +61,7 @@ button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible{out
 const $=id=>document.getElementById(id),q=$('q'),list=$('results'),status=$('status'),panel=$('selected'),notes=$('notes');
 const params=new URLSearchParams(location.search),items=Array.isArray(window.QUESTIONS)?window.QUESTIONS:[],limit=20;
 const sources={official:'Официальный пример',screenshots:'Архив теста',txt:'Старая шпора'};
+const groups=[["Основы R и графика",[["Свободное ПО","О01 Z01 A01 B02"],["Возможности и ограничения R","О03 Z02 C12 Z03 B03"],["Интерфейс и командная строка","Z04 C11"],["Ввод данных и опросы","Z06 B04 A04 C36"],["Факторы, разнотипные данные, data.frame","О02 Z08 Z07 C37"],["Графические возможности и облако слов","О04 A02 C35 C38"],["Гистограммы, графики и оценка плотности","Z05 B01 B34 A35 B35 A03"]]],["Программирование на R",[["Чистые функции и побочные эффекты","О05 C40 A07"],["Анонимные функции и область видимости","B07 C34"],["Аргументы функций","Z09 B05 C41"],["Циклы for и векторизация","О06 Z10 C10 C33"],["replicate: повторение, случайные числа, simplify","О08 Z11 A05 Z15"],["Векторизация: apply, внешнее произведение, Vectorize, агрегаты","Z14 A06 B06 C42 A33 B33"],["Диагностические сообщения","Z13"],["Замер времени и elapsed","О07 C39 B08"],["Серии замеров и их визуализация","Z12 A08 Z16"]]],["Tidyverse и обработка таблиц",[["Tidyverse и тибблы","A12 Z17 C07"],["Назначение пакетов","О10 C28 B10 Z21 Z22"],["Pipe: возможности, обозначение, подстановка","О12 Z18 B11 C30 A11"],["Столбцы: select, relocate, everything, where","Z19 C08 A10 C31 Z23 B12 О11"],["Строки: filter","A09 C09"],["group_by и атрибут groups","C43 Z24"],["Агрегация, частоты и редкие группы","О09 C32 Z20 B09"],["across: несколько столбцов","C44"]]],["Память, профилирование, ggplot2",[["object.size, mem_used и mem_change","О13 Z25 B15 B14 Z30"],["Размер объекта, выделение памяти R и ОС","C25 A14 C03"],["Копии, общие компоненты, общий размер","Z27 C06 Z29"],["Счётчик ссылок (refs)","B16 C46 О14"],["Изменение на месте и копирование в цикле","A15 Z31 C26"],["Удаление имён, GC, удержание окружений","A13 Z26 О16 C27"],["Профилирование: profvis и Rprof","О15 C05"],["Особенности ggplot2","Z28 A16 B13"],["Фасетизация и пересечения множеств","C29 Z32 C47"]]],["Статистика и регрессия",[["Корреляция: lowerCor и cor","О17 A17"],["Описательная статистика: describe и describeBy","C48 C04 О20 A19"],["Отбор факторов","B18"],["Гистограмма и многомерные выбросы","B19 C02 C49"],["Линейная регрессия и интервальный прогноз","A34 B20 О18"],["Взвешенная регрессия","C24 C50"],["Бинарный выбор: оценивание и значимость","О19 C51 B17"],["Устойчивые модели: LTS и glmRob","A18 A20"],["Выбор модели: step","C23"]]],["Многомерный анализ и классификация",[["Главные компоненты: построение, оценки и визуализация","B23 C21 C52 A24 О23 C01"],["Факторный анализ: ортогональное, косоугольное вращение, иерархический","A21 B24 C20"],["Нечёткая кластеризация: fanny и два вида графиков","О21 A22 B22 C19"],["Ассоциативные правила","О22"],["Множественный выбор: оценивание, обучение и прогноз","A23 О24 C22"],["Деревья классификации и случайный лес","B21 C53"]]],["Временные ряды и прогнозирование",[["Создание ряда и выбор периода: sapply, window","О25 A27 B26"],["Сезонность и сглаживание: cycle, filter","B25 C16"],["Хольт-Уинтерс: подбор параметров","О26"],["Прогноз разных моделей: forecast()","A25 A26 О27 B28"],["Параметры ARIMA: p, d, q","О28 A28"],["ACF и PACF","B27 C18"],["Точность подгонки: accuracy()","C17"]]],["Строки, сортировка, веб-данные",[["Regex: повторения, ленивость, все вхождения","A30 B29 О29"],["Работа со строками: пакеты и расстояния","B30 О30"],["Сортировка: radix, quick, auto","A31 C13"],["HTTP, скрапинг и разбор HTML","A32 C45 О32"],["Отбор HTML-узлов: html_nodes()","B32 C14"],["HTML-формы: заполнить и отправить","О31 C15 A29 B31"]]]];
 if(params.get('compact')==='1')document.body.classList.add('compact');
 let results=[],active=-1,selection=null;
 const byId=new Map(items.map(item=>[item.id,item]));
@@ -63,16 +72,51 @@ function putText(node,value){
     else node.append(document.createTextNode(part))
   })
 }
+function makeNote(n){
+  const block=document.createElement('div'),label=document.createElement('strong'),body=document.createElement('div');
+  block.className='note';const wrong=/неверн|неправильн/i.test(n.label);
+  if(wrong)block.classList.add('error');
+  putText(label,(wrong?'✗ ': /неполно/i.test(n.label)?'⚠ ':'')+n.label);putText(body,n.text);
+  block.append(label,body);return block;
+}
+function makeCard(item){
+  const card=document.createElement('article');card.className='browse-card';card.dataset.id=item.id;
+  const tag=document.createElement('p');tag.className='card-tag';putText(tag,item.id+' · '+(sources[item.source]||item.source));
+  const question=document.createElement('h5');question.className='card-question';putText(question,item.question);
+  const a=document.createElement('div');a.className='answer';
+  const label=document.createElement('div');label.className='answer-label';
+  const check=document.createElement('span');check.className='check';check.setAttribute('aria-hidden','true');check.textContent='✓';label.append(check,document.createTextNode('Правильный ответ'));
+  const value=document.createElement('div');value.className='card-answer';putText(value,item.answer);a.append(label,value);
+  card.append(tag,question,a);for(const n of item.notes||[])card.append(makeNote(n));return card;
+}
+function renderBrowse(){
+  const fragment=document.createDocumentFragment(),seen=new Set();
+  for(let i=0;i<groups.length;i++){
+    const [title,families]=groups[i], lecture=document.createElement('section');lecture.className='lecture';lecture.id='lecture-'+(i+1);
+    const heading=document.createElement('h3');heading.textContent='Лекция '+(i+1)+'. '+title;lecture.append(heading);
+    for(const [name,idList] of families){
+      const family=document.createElement('section');family.className='family';
+      const h=document.createElement('h4');h.textContent=name;family.append(h);
+      for(const id of idList.split(' ')){const item=byId.get(id);if(item&&!seen.has(id)){family.append(makeCard(item));seen.add(id)}}
+      if(family.children.length>1)lecture.append(family);
+    }
+    fragment.append(lecture);
+  }
+  // Future entries not yet assigned to a group must still be browsable.
+  const rest=items.filter(item=>!seen.has(item.id));
+  if(rest.length){const el=document.createElement('section');el.className='lecture';const h=document.createElement('h3');h.textContent='Дополнительные вопросы';el.append(h);const family=document.createElement('section');family.className='family';for(const item of rest)family.append(makeCard(item));el.append(family);fragment.append(el)}
+  $('browseTitle').textContent='Все '+items.length+' вопросов по темам';$('browseList').replaceChildren(fragment);
+}
 function closeList(){list.hidden=true;q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant');active=-1}
 function highlight(index){active=index;[...list.children].forEach((el,i)=>{const on=i===index;el.classList.toggle('active',on);el.setAttribute('aria-selected',String(on))});if(index>=0&&list.children[index]){let el=list.children[index];q.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest'})}else q.removeAttribute('aria-activedescendant')}
 function show(item){
   if(!item)return;selection=item.id;
   putText($('tag'),[item.id,sources[item.source]||item.source].filter(Boolean).join(' · '));putText($('question'),item.question);putText($('answer'),item.answer);notes.textContent='';
-  for(const n of item.notes||[]){const block=document.createElement('div'),label=document.createElement('strong'),body=document.createElement('div');block.className='note';const wrong=/неверн|неправильн/i.test(n.label);if(wrong)block.classList.add('error');putText(label,(wrong?'✗ ': /неполно/i.test(n.label)?'⚠ ':'')+n.label);putText(body,n.text);block.append(label,body);notes.append(block)}
-  panel.hidden=false;$('empty').hidden=true;closeList();
+  for(const n of item.notes||[])notes.append(makeNote(n));
+  panel.hidden=false;closeList();window.scrollTo(0,0);
 }
 function search(){
-  list.textContent='';results=[];active=-1;selection=null;panel.hidden=true;$('empty').hidden=false;
+  list.textContent='';results=[];active=-1;selection=null;panel.hidden=true;
   const query=q.value.trim();
   if(!query){status.textContent=items.length+' вопросов в банке';closeList();return}
   if(typeof searchQuestions!=='function'){status.textContent='Поиск не загружен. Обновите страницу.';closeList();return}
@@ -87,6 +131,6 @@ q.addEventListener('focus',()=>{if(q.value.trim()&&panel.hidden)search()});
 q.addEventListener('keydown',e=>{if(e.key==='Escape'){closeList();return}if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(list.hidden&&q.value.trim())search();if(!results.length||list.hidden)return;e.preventDefault();highlight(e.key==='ArrowDown'?(active+1)%results.length:active<=0?results.length-1:active-1)}else if(e.key==='Enter'&&!list.hidden&&results.length){e.preventDefault();show(results[Math.max(active,0)])}});
 document.addEventListener('pointerdown',e=>{if(!$('searchWrap').contains(e.target))closeList()});
 $('popup').addEventListener('click',()=>{const url=new URL(location.href);url.searchParams.set('compact','1');url.searchParams.set('q',q.value);if(selection)url.searchParams.set('id',selection);else url.searchParams.delete('id');const w=window.open(url.href,'pssa-small','popup=yes,width=380,height=520,resizable=yes,scrollbars=yes');if(w){try{w.opener=null;w.focus()}catch(e){}}else{document.body.classList.add('compact');status.textContent='Браузер заблокировал окно. Включён компактный режим.'}});
-if(!items.length){status.textContent='Банк не загружен. Обновите страницу.';q.disabled=true}else{q.value=params.get('q')||'';search();if(byId.has(params.get('id')))show(byId.get(params.get('id')));q.focus({preventScroll:true})}
+if(!items.length){status.textContent='Банк не загружен. Обновите страницу.';q.disabled=true}else{renderBrowse();q.value=params.get('q')||'';search();if(byId.has(params.get('id')))show(byId.get(params.get('id')));q.focus({preventScroll:true})}
 </script>
 </body></html>
