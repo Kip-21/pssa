@@ -7,50 +7,61 @@
 <meta name="description" content="Поиск по 187 учебным вопросам ПССА с краткими ответами.">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:#161616;font:16px/1.45 Arial,sans-serif}
-main{max-width:760px;padding:12px}
-#searchHeader{position:sticky;top:0;z-index:20;background:#fff;padding:6px 0 2px;border-bottom:1px solid #ddd}
-#browse{margin-top:14px;overflow-wrap:anywhere}
-#browse>h2{font-size:19px;margin:12px 0 8px}
-.lecture{margin:0 0 24px}.lecture>h3{font-size:17px;border-bottom:2px solid #555;padding:8px 0 5px;margin:0 0 8px}
-.family{border:1px solid #aaa;margin:0 0 10px}.family>h4{background:#f1f1f1;margin:0;padding:7px 9px;border-bottom:1px solid #aaa;font-size:15px}
-.browse-card{padding:10px;border-bottom:1px solid #ddd}.browse-card:last-child{border-bottom:0}.browse-card .card-tag{font-size:12px;color:#555;margin:0 0 3px}.browse-card .card-question{font-size:16px;margin:0 0 6px;font-weight:600}.browse-card .answer{font-size:16px;padding:7px}.browse-card .answer-label{font-size:12px;margin-bottom:3px}.browse-card .check{font-size:16px;width:20px;height:20px}.browse-card .note{font-size:13px;margin-top:5px;padding:6px}
+body{margin:0;background:#fff;color:#161616;font:15px/1.4 Arial,sans-serif}
+main{max-width:740px;padding:8px 12px}
+#searchHeader{position:sticky;top:0;z-index:20;background:#fff;padding:6px 0 2px;border-bottom:1px solid #e8e8e8}
 .bar{display:flex;gap:6px;align-items:stretch}
 .wrap{position:relative;min-width:0;flex:1}
-input,button{font:inherit}input{width:100%;padding:10px;border:1px solid #888;border-radius:4px}
-button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible{outline:2px solid #1460a8;outline-offset:2px}
-#popup{padding:0 10px;border:1px solid #888;border-radius:4px;background:#fff;white-space:nowrap;font-size:14px}
-.compact #popup{display:none}.compact main{max-width:420px;padding:9px}
-#results{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:5;max-height: min(60vh,420px);overflow:auto;background:white;border:1px solid #aaa}
+input,button{font:inherit}
+input{width:100%;padding:8px;border:1px solid #aaa;border-radius:3px}
+button{cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid #1460a8;outline-offset:1px}
+#popup{padding:0 9px;border:1px solid #aaa;border-radius:3px;background:#fff;white-space:nowrap;font-size:13px}
+.compact #popup{display:none}.compact main{max-width:420px;padding:6px 8px}
+#results{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:5;max-height:min(65vh,420px);overflow:auto;background:white;border:1px solid #aaa}
 #results[hidden]{display:none}
-.result{display:block;width:100%;padding:9px;text-align:left;border:0;border-bottom:1px solid #ddd;background:#fff;overflow-wrap:anywhere;line-height:1.35}
-.result:last-child{border-bottom:0}.result:hover,.result.active{background:#e8f1ff}
-.rid{font-size:12px;font-weight:bold;color:#535353;margin-right:6px}
-#status{font-size:13px;color:#555;margin:7px 0}
-#selected{margin-top:12px;overflow-wrap:anywhere}
-#question{font-size:16px;margin:6px 0 10px;font-weight:600}
+.result{display:block;width:100%;padding:7px 8px;text-align:left;border:0;border-bottom:1px solid #eee;background:#fff;overflow-wrap:anywhere;line-height:1.35}
+.result:last-child{border-bottom:0}.result:hover,.result.active{background:#edf3fa}
+.rid,.card-tag{font-size:11px;font-weight:normal;color:#666;margin-right:6px;white-space:nowrap}
+#status{font-size:12px;color:#666;margin:3px 0 4px}
+#browse{margin-top:8px;overflow-wrap:anywhere}
+#browseTitle{font-size:14px;margin:6px 0;font-weight:normal;color:#555}
+.lecture{margin:0 0 18px}
+.lecture>h3{font-size:16px;border-bottom:1px solid #aaa;padding:4px 0;margin:0 0 6px}
+.family{margin:0 0 10px}
+.family>h4{margin:0 0 2px;padding:3px 0 0;font-size:13px;color:#444;font-weight:bold}
+.browse-card{padding:4px 0 3px}
+.browse-card+.browse-card{border-top:1px solid #eee}
+.card-question{font-size:15px;margin:0 0 2px;font-weight:600;line-height:1.35}
+#selected{margin:8px 0 12px;padding:6px 0 10px;border-bottom:1px solid #ccc;overflow-wrap:anywhere}
+#question{font-size:16px;margin:3px 0 5px;font-weight:600}
 #tag{font-size:12px;color:#555;margin:0}
-.answer{border:2px solid #12a847;background:#edfff0;padding:10px;border-radius:4px;font-size:18px;font-weight:bold}
-.answer-label{display:flex;gap:7px;align-items:center;color:#076122;font-size:14px;margin-bottom:5px}
-.check{font-size:22px;background:#0baf43;color:white;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:50%}
-.note{padding:8px;margin-top:8px;border-left:3px solid #ad7200;background:#fff8e4;font-size:14px}
-.note.error{border-color:#b91c1c;background:#fff0f0;color:#9b1515}
-.note strong{display:block}code{font:0.94em/1.35 Consolas,monospace;overflow-wrap:anywhere}
-#empty{color:#555;font-size:14px;margin:12px 0}
-@media(max-width:440px){main{padding:8px}#popup{padding:0 8px;font-size:13px}}
+.answer{display:flex;align-items:flex-start;gap:6px;font-size:15px;font-weight:600;line-height:1.35;color:#17632d}
+#selected>.answer{font-size:18px}
+.answer-label{display:contents}
+.check{display:inline-block;font-size:18px;line-height:1.15;color:#00a82d;font-weight:900;flex:0 0 15px}
+#selected .check{font-size:22px;flex-basis:18px}
+.note{font-size:13px;line-height:1.35;margin:3px 0 0 21px;color:#805300}
+.note.error{color:#b31c1c}
+.note strong{font-weight:600}
+.note strong::after{content:": "}
+.note>div{display:inline}
+code{font:0.94em/1.35 Consolas,monospace;overflow-wrap:anywhere}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:440px){main{padding:6px 8px}#popup{padding:0 7px;font-size:12px}}
 </style>
 </head>
 <body>
 <main>
 <div id="searchHeader">
 <div class="bar"><div class="wrap" id="searchWrap">
-<input id="q" type="search" role="combobox" aria-autocomplete="list" aria-controls="results" aria-expanded="false" aria-label="Поиск вопросов" placeholder="Начните вводить вопрос…" autocomplete="off" spellcheck="false">
+<input id="q" type="search" role="combobox" aria-autocomplete="list" aria-controls="results" aria-expanded="false" aria-label="Поиск вопросов" placeholder="Поиск вопроса…" autocomplete="off" spellcheck="false">
 <div id="results" role="listbox" hidden></div></div><button id="popup" type="button" title="Открыть маленькое окно">Малое окно</button></div>
 <div id="status" role="status" aria-live="polite"></div>
 </div>
 <section id="selected" aria-live="polite" hidden>
 <p id="tag"></p><h2 id="question"></h2>
-<div class="answer"><div class="answer-label"><span class="check" aria-hidden="true">✓</span> Правильный ответ</div><div id="answer"></div></div>
+<div class="answer"><div class="answer-label"><span class="check" aria-hidden="true">✓</span><span class="sr-only">Правильный ответ:</span></div><div id="answer"></div></div>
 <div id="notes"></div></section>
 <section id="browse" aria-labelledby="browseTitle"><h2 id="browseTitle">Все 187 вопросов по темам</h2><div id="browseList"></div></section>
 <noscript>Для поиска включите JavaScript.</noscript>
@@ -81,13 +92,13 @@ function makeNote(n){
 }
 function makeCard(item){
   const card=document.createElement('article');card.className='browse-card';card.dataset.id=item.id;
-  const tag=document.createElement('p');tag.className='card-tag';putText(tag,item.id+' · '+(sources[item.source]||item.source));
-  const question=document.createElement('h5');question.className='card-question';putText(question,item.question);
+  const tag=document.createElement('span');tag.className='card-tag';tag.title=sources[item.source]||item.source;tag.setAttribute('aria-label',item.id+' '+tag.title);putText(tag,item.id);
+  const question=document.createElement('h5');question.className='card-question';putText(question,item.question);question.prepend(tag);
   const a=document.createElement('div');a.className='answer';
   const label=document.createElement('div');label.className='answer-label';
-  const check=document.createElement('span');check.className='check';check.setAttribute('aria-hidden','true');check.textContent='✓';label.append(check,document.createTextNode('Правильный ответ'));
+  const check=document.createElement('span');check.className='check';check.setAttribute('aria-hidden','true');check.textContent='✓';const sr=document.createElement('span');sr.className='sr-only';sr.textContent='Правильный ответ:';label.append(check,sr);
   const value=document.createElement('div');value.className='card-answer';putText(value,item.answer);a.append(label,value);
-  card.append(tag,question,a);for(const n of item.notes||[])card.append(makeNote(n));return card;
+  card.append(question,a);for(const n of item.notes||[])card.append(makeNote(n));return card;
 }
 function renderBrowse(){
   const fragment=document.createDocumentFragment(),seen=new Set();
